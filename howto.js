@@ -1,5 +1,5 @@
 /* 타임라인 파일 내보내기 안내. 기종마다 화면이 달라 눌러야 할 메뉴 이름을 순서대로 보여 주고,
-   화면 그림은 실제 화면으로 확인한 것만 기종을 밝혀 그린다. 갤럭시 메뉴 순서: samsungsvc.co.kr/solution/618896 (2026-10-02 판).
+   화면 그림은 실제 화면으로 확인한 것만 기종을 밝혀 그린다. 갤럭시 메뉴 순서: samsungsvc.co.kr/solution/618896 (2026-10-02 판)과 실제 갤럭시 한국어 화면(2026-12-31).
    메뉴 이름은 구글 도움말(support.google.com/maps/answer/6258979) 한국어판·영어판을 따른다. */
 "use strict";
 {
@@ -10,9 +10,9 @@
   const LAST = (n, f) => step(n, "이 페이지에서 그 파일을 열어요", "아래 단추를 누르면 JSON 파일만 나와요. 방금 저장한 파일을 누르면 끝이에요. 안 보이면 단추 밑의 ‘파일이 안 보이거나 여러 개예요’를 눌러 주세요.", tap(f));
   const STEPS_KO = {
     android: [
-      step(1, "휴대폰의 설정 앱에서 위치를 찾아요", "구글지도 앱이 아니라 휴대폰의 설정 앱이에요. 갤럭시는 ‘보안 및 개인정보 보호’ 아래에 있어요. 안 보이면 설정 위쪽 돋보기로 ‘위치’를 찾아보세요.", tap("설정", "위치"), scr("설정", ["보안 및 개인정보 보호", "위치", "안전 및 긴급"], 1)),
-      step(2, "위치 서비스에서 타임라인을 찾아요", "목록 아래쪽에 있을 수 있으니 끝까지 내려 보세요. 그래도 없으면 설정 위쪽 돋보기로 ‘타임라인’을 찾아보세요.", tap("위치 서비스", "타임라인"), scr("위치 서비스", ["위치 정확도", "지진 알림", "타임라인"], 2)),
-      step(3, "타임라인 데이터를 내보내요", "중간에 화면 잠금을 한 번 더 확인할 수 있어요.", tap("타임라인 데이터 내보내기", "계속")),
+      step(1, "휴대폰의 설정 앱에서 위치를 찾아요", "구글지도 앱이 아니라 휴대폰의 설정 앱이에요. 갤럭시는 ‘보안 및 개인정보 보호’ 아래에 있어요. 안 보이면 설정 화면의 검색(돋보기)으로 ‘위치’를 찾아보세요.", tap("설정", "위치"), scr("설정", ["보안 및 개인정보 보호", "위치", "안전 및 긴급"], 1)),
+      step(2, "위치 서비스에서 타임라인을 찾아요", "‘개인’과 ‘보안 폴더’로 나뉘어 있으면 ‘개인’에서 찾으세요. 없으면 설정 화면의 검색(돋보기)으로 ‘타임라인’을 찾아보세요.", tap("위치 서비스", "타임라인"), scr("위치", ["앱 권한", "위치 서비스"], 1) + scr("위치 서비스", ["지진 알림", "타임라인", "Google 위치 공유"], 1)),
+      step(3, "타임라인 데이터를 내보내요", "화면을 조금 내리면 있어요. 바로 아래 ‘타임라인 데이터 삭제하기’는 기록을 지우는 메뉴이니 누르지 않게 조심하세요. 중간에 화면 잠금을 한 번 더 확인할 수 있어요.", tap("타임라인 데이터 내보내기", "계속"), scr("타임라인", ["내 타임라인 보기", "타임라인 데이터 내보내기", "타임라인 데이터 삭제하기"], 1)),
       step(4, "저장할 폴더를 고르고 저장해요", "다운로드 폴더가 찾기 쉬워요. ‘내보내기 완료’ 알림이 뜨면 된 거예요. 이름은 보통 Timeline.json이고 휴대폰 언어에 따라 다를 수 있어요. 오래 쓰셨다면 수십 MB가 될 수 있어요.", tap("저장")),
       LAST(5, "Timeline.json")].join(""),
     iphone: [
@@ -32,9 +32,9 @@
   const LAST_EN = (n, f) => step(n, "Open the file on this page", "The button below lists JSON files only. Tap the file you just saved and you are done. If it is missing, tap “I can't see my file, or I have several” under the button.", tap(f));
   const STEPS_EN = {
     android: [
-      step(1, "Find Location in your phone's Settings app", "This is the phone's own Settings app, not Google Maps. If you don't see it, use the search icon at the top of Settings to look for “Location”.", tap("Settings", "Location")),
-      step(2, "Find Timeline in Location services", "It may be near the bottom, so scroll all the way down. If it is still missing, search for “Timeline” in Settings.", tap("Location services", "Timeline")),
-      step(3, "Export your Timeline data", "The phone may ask for your screen lock again.", tap("Export Timeline data", "Continue")),
+      step(1, "Find Location in your phone's Settings app", "This is the phone's own Settings app, not Google Maps. If you don't see it, use the search in Settings to look for “Location”.", tap("Settings", "Location")),
+      step(2, "Find Timeline in Location services", "It may be near the bottom, so scroll all the way down. If you see Personal and Secure Folder tabs, look under Personal. If it is still missing, search for “Timeline” in Settings.", tap("Location services", "Timeline")),
+      step(3, "Export your Timeline data", "Scroll down a little to find it. Be careful not to tap Delete Timeline data just below, which erases your records. The phone may ask for your screen lock again.", tap("Export Timeline data", "Continue")),
       step(4, "Choose a folder and save", "Downloads is easy to find later. You are set when the “Export complete” notice appears. The file is usually named Timeline.json, though the name can differ by phone language. It can be tens of MB if you have used Timeline for years.", tap("Save")),
       LAST_EN(5, "Timeline.json")].join(""),
     iphone: [
