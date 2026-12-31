@@ -151,10 +151,12 @@ h2{font-size:19px;margin:30px 0 8px}h2:first-child{margin-top:0}
 .steps>li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 8px;padding:22px 0 0}
 .steps>li>em{font-style:normal;font-weight:600;font-size:22px;line-height:1.25;color:var(--route)}
 .steps h3{font-size:18px;line-height:1.4}.steps p{font-size:15px;color:var(--soft);margin:2px 0 0}
-.scr{grid-column:2;margin-top:10px;border:1px solid var(--rule);border-radius:16px;overflow:hidden;background:var(--land);font-size:15px}
-.scr div{padding:11px 14px;border-top:1px solid var(--rule);color:var(--soft);display:flex;justify-content:space-between;align-items:center;gap:10px}
-.scr div:first-child{border:0;font-weight:600;color:var(--ink);background:var(--other)}
-.scr .hit{background:var(--route);color:var(--on);font-weight:600;border-color:var(--route)}.scr .hit+div{border-color:transparent}
+.steps .tap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:8px 0;color:var(--ink)}.tap b{padding:6px 12px;border:1.5px solid var(--route);border-radius:8px;background:var(--land);font-size:16px;line-height:1.4}.tap i{font-style:normal;font-size:20px;line-height:1;color:var(--soft)}
+.tap span{font-size:14px;color:var(--soft)}
+.scr{margin:12px 0 0;border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:var(--land);font-size:15px;max-width:360px}.scr figcaption{padding:7px 14px;font-size:13px;color:var(--soft);background:var(--other)}
+.scr div{padding:10px 14px;border-top:1px solid var(--rule);color:var(--soft);display:flex;justify-content:space-between;gap:10px}.scr figcaption+div{border:0;padding-top:0;font-weight:600;color:var(--ink);background:var(--other)}.scr .hit{background:var(--drop);color:var(--on);font-weight:600}
+.note{margin:14px 0 0;padding:12px 14px;border-radius:10px;background:var(--top);font-size:15px}
+#hf .cta{background:var(--drop);color:var(--on)}
 .faq{border-top:1px solid var(--rule)}.faq summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-weight:600;list-style:none}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";font-size:22px;color:var(--soft)}.faq[open] summary::after{content:"–"}.faq p{color:var(--soft);font-size:15px;margin:0 0 16px}
 #hf{padding:10px 16px 16px;max-width:560px;width:100%;margin:0 auto;border-top:1px solid var(--rule)}
 @media(prefers-reduced-motion:reduce){#pz.wait::after{animation:none}}

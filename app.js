@@ -457,7 +457,7 @@
 
   /* ── 파일 만드는 법 ── */
   let os = /iPhone|iPad|Macintosh/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent) ? "iphone" : "android";
-  const drawHow = () => { $("hb").innerHTML = TL.howto(os); $("hf").innerHTML = opener(tr("타임라인 파일 열기", "Open my file")) + anyFile; };
+  const drawHow = () => { $("hb").innerHTML = TL.howto(os); $("hf").innerHTML = opener(tr("내 타임라인 파일 넣기", "Add my Timeline file")) + anyFile; };
   function openHow() { drawHow(); $("how").hidden = false; $("hb").scrollTop = 0; $("hx").focus(); }
   $("hx").onclick = () => { $("how").hidden = true; }; $("hb").addEventListener("click", e => { const b = e.target.closest("[data-os]"); if (b) { os = b.dataset.os; drawHow(); } });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("how").hidden) $("hx").click(); });
