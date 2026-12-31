@@ -122,10 +122,13 @@
   const JSONS = /Android/.test(navigator.userAgent) ? "application/json" : "application/json,.json";
   const opener = (t, two) => `<label class="cta ${two === 1 ? "two" : ""}">${t}<input type="file" class="pick" accept="${JSONS}"></label>`;
   const anyFile = `<label class="alt">${tr("파일이 안 보이거나 여러 개예요", "I can't see my file, or I have several")}<input type="file" class="pick" multiple></label>`;
+  // 예시가 떠 있는 첫 화면에서 가장 먼저 눌러야 하는 칸. 끌어다 놓기는 창 전체에서 받는다
+  const TOUCH = matchMedia("(pointer:coarse)").matches;
+  const dropBox = () => `<label class="drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><b>${tr("내 타임라인 파일 넣기", "Add my Timeline file")}</b><span>${TOUCH ? tr("휴대폰에서 내보낸 json 파일 고르기", "Tap to choose the json file you exported from your phone") : tr("눌러서 고르거나 끌어다 놓으세요", "Click to choose your json file, or drag it here")}</span><input type="file" class="pick" accept="${JSONS}"></label>`;
   function body(top) {
     document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === tab));
     const e = err ? `<p class="err" role="alert">${esc(err)}</p>` : "";
-    const d = demo && tab === "year" && !sel ? `<div id="hello"><h1>${tr("한 해 동안 다닌 길을 지도 한 장으로", "A year of your routes on one map")}</h1><p>${tr("구글지도 타임라인 파일을 열면 바로 그려져요. 파일은 이 기기 안에서만 읽고 어디로도 보내지 않아요.", "Open your Google Maps Timeline file and the map draws itself. The file is read only on this device and never sent anywhere.")}</p><div class="two2">${opener(tr("타임라인 파일 열기", "Open my file"))}<button class="cta two" data-how>${tr("파일 만드는 법", "How to get the file")}</button></div>${anyFile}</div>` : "";
+    const d = demo && tab === "year" && !sel ? `<div id="hello"><h1>${tr("한 해 동안 다닌 길을 지도 한 장으로", "A year of your routes on one map")}</h1>${dropBox()}<p>${tr("구글지도 타임라인 파일을 열면 바로 그려져요. 파일은 이 기기 안에서만 읽고 어디로도 보내지 않아요.", "Open your Google Maps Timeline file and the map draws itself. The file is read only on this device and never sent anywhere.")}</p><div class="help"><button class="alt" data-how>${tr("파일 만드는 법", "How to get the file")}</button>${anyFile}</div></div>` : "";
     $("body").innerHTML = tab === "file" ? e + fileTab() : e + d + (sel && sel.day && tab === "year" ? dayView(sel.day) : { year: yearTab, titles: titleTab, trips: tripTab, places: placeTab }[tab]());
     if (top) $("body").scrollTop = 0;
   }
@@ -219,6 +222,10 @@
   });
   $("body").addEventListener("change", e => { if (e.target.id === "oh" || e.target.id === "ob") { opt = { ...opt, hide: $("oh").checked, been: $("ob").checked }; store.set("opt", opt); retrack(); ask(); } });
   document.addEventListener("change", e => { if (e.target.classList.contains("pick") && e.target.files.length) { const f = [...e.target.files]; load(f); } });
+  const hasFile = e => e.dataTransfer && [...e.dataTransfer.types].includes("Files"), canDrop = () => $("busy").hidden && ["pv", "gv", "rv"].every(i => $(i).hidden);
+  let dragOff = 0; const dragging = on => { clearTimeout(dragOff); $("dz").hidden = !on; };
+  addEventListener("dragover", e => { if (!hasFile(e)) return; e.preventDefault(); if (!canDrop()) { e.dataTransfer.dropEffect = "none"; return; } e.dataTransfer.dropEffect = "copy"; dragging(true); dragOff = setTimeout(() => dragging(false), 400); });
+  addEventListener("drop", e => { if (!hasFile(e)) return; e.preventDefault(); dragging(false); const f = [...e.dataTransfer.files]; if (f.length && canDrop()) load(f); });
   $("more").onclick = () => { const b = $("app").classList.toggle("big"); $("mi").setAttribute("d", b ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"); $("more").setAttribute("aria-label", b ? tr("목록 보기", "Show the list") : tr("지도 크게 보기", "Enlarge the map")); };
 
   /* ── 파일 열기 ── */
@@ -243,7 +250,7 @@
   }
   async function wipe() { try { await box("readwrite", s => s.delete("data")); } catch {} names = {}; store.set("names", {}); clip = null; saved = false; await example(); }
   async function example() { const r = await fetch("example.json"), b = await r.blob(); use(await TimelineParser.parseStreams([b]), true); tab = "year"; body(true); }
-  function use(r, isDemo) { data = r; tray = []; photo = null; credit = ""; recs = null; layer2 = null; demo = isDemo; clip = null; all = null; ring.clear(); data.id = ++dataId; TL.dropLayer(); TL.prepare(data, G); const now = new Date().getFullYear(), y = data.years; setYear(y.includes(2026) ? 2026 : y.includes(now) ? now : y[y.length - 1]); }
+  function use(r, isDemo) { data = r; tray = []; photo = null; credit = ""; recs = null; layer2 = null; demo = isDemo; $("app").classList.toggle("demo", isDemo); clip = null; all = null; ring.clear(); data.id = ++dataId; TL.dropLayer(); TL.prepare(data, G); const now = new Date().getFullYear(), y = data.years; setYear(y.includes(2026) ? 2026 : y.includes(now) ? now : y[y.length - 1]); }
   function setYear(y) { if (play) stop(); Y = TL.year(data, G, y); sel = null; openP = null; retrack(); hideCard(); head(); body(true); fit(true); bar(1000); plan = null; }
 
   /* ── 재생 ── */

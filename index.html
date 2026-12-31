@@ -13,7 +13,7 @@
 @font-face{font-family:Pretendard;src:url(pretendard-semibold.woff2) format("woff2");font-weight:600 800;font-display:swap}
 :root{color-scheme:light dark;
 --sea:light-dark(#cbd6da,#17191b);--land:light-dark(#fdfbf6,#2c2f33);--been:light-dark(#f7dccd,#4b362d);--line:light-dark(#d9d3c6,#43474c);--coast:light-dark(#a3b4bb,#565b61);
---ink:light-dark(#171614,#f3f0e9);--soft:light-dark(#625d54,#a9a59c);--panel:light-dark(#f1eee7,#131416);--rule:light-dark(#d8d2c5,#303338);--route:light-dark(#e2431e,#ff6b45);--on:light-dark(#fff,#1d0a04);--other:light-dark(#f0ece2,#222528);--cta:light-dark(#171614,#f3f0e9);--cton:light-dark(#f6f3ec,#171614)}
+--ink:light-dark(#171614,#f3f0e9);--soft:light-dark(#625d54,#a9a59c);--panel:light-dark(#f1eee7,#131416);--rule:light-dark(#d8d2c5,#303338);--route:light-dark(#e2431e,#ff6b45);--on:light-dark(#fff,#1d0a04);--other:light-dark(#f0ece2,#222528);--cta:light-dark(#171614,#f3f0e9);--cton:light-dark(#f6f3ec,#171614);--drop:light-dark(#cc3a18,#ff6b45)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -58,6 +58,13 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 #hello{padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid var(--rule)}
 #hello h1{font-size:clamp(26px,7.4vw,32px);line-height:1.2;letter-spacing:-.035em;margin-bottom:8px;text-wrap:balance}
 #hello p{color:var(--soft);font-size:15px;margin-bottom:14px}
+.drop{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center;padding:24px 20px;margin:16px 0 14px;border-radius:16px;background:var(--drop);color:var(--on);cursor:pointer}
+.drop svg{grid-row:1/3;width:40px;height:40px}.drop b{font-size:22px;line-height:1.3}.drop span{font-size:15px;line-height:1.4;margin-top:2px;text-wrap:balance}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}.drop:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+@media(hover:hover){.drop:hover{background:color-mix(in srgb,var(--drop) 90%,#000)}}
+.help{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px}#hello .help .alt{color:var(--ink);font-size:15px}
+.demo #play{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--rule)}.demo .big{font-size:56px;margin-left:-2px}
+#dz{position:fixed;inset:0;z-index:50;pointer-events:none;display:grid;place-items:center;padding:24px;background:color-mix(in srgb,var(--drop) 92%,transparent);color:var(--on);font-size:32px;font-weight:600;letter-spacing:-.03em;text-align:center}
 .two2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .cta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 20px;border-radius:25px;background:var(--cta);color:var(--cton);cursor:pointer;text-align:center;font-weight:600;position:relative}
 .cta.two{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--rule)}
@@ -159,6 +166,7 @@ h2{font-size:19px;margin:30px 0 8px}h2:first-child{margin-top:0}
 <div id="bar"><button id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="pi" d="M8 5v14l11-7z"/></svg><span id="pt">재생</span></button><div id="rail"><input id="scrub" type="range" min="0" max="1000" value="1000" aria-label="날짜 옮기기"><ol aria-hidden="true" id="mo"></ol></div><button id="more" aria-label="지도 크게 보기"><svg viewBox="0 0 24 24"><path id="mi" d="M6 9l6 6 6-6"/></svg></button></div>
 <section id="panel"><div id="tabs" role="tablist"><button role="tab" data-t="year">한 해</button><button role="tab" data-t="titles">칭호</button><button role="tab" data-t="trips">여행</button><button role="tab" data-t="places">장소</button><button role="tab" data-t="file">저장·설정</button></div><div id="body" role="tabpanel" tabindex="-1"></div></section>
 </div>
+<div id="dz" hidden>여기에 놓으면 지도를 그려요</div>
 <section class="sheet" id="pv" role="dialog" aria-modal="true" aria-labelledby="pt2" hidden><header><h2 id="pt2">정산 이미지</h2><button class="cta" id="ps">저장하기</button><button id="px" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
 <div id="pw"><div id="pz"><canvas id="pcv" role="img" aria-label="다닌 길과 거리를 한 장으로 정리한 이미지"></canvas><img id="pi2" hidden draggable="false" alt="다닌 길과 거리를 한 장으로 정리한 이미지"><i id="gd" aria-hidden="true"></i></div></div>
 <div id="pc"><div class="ro" data-r="shape"><span id="l-shape">모양</span><div class="seg" id="g1" role="group" aria-labelledby="l-shape"></div></div>
