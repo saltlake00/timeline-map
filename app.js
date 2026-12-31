@@ -122,20 +122,28 @@
   const JSONS = /Android/.test(navigator.userAgent) ? "application/json" : "application/json,.json";
   const opener = (t, two) => `<label class="cta ${two === 1 ? "two" : ""}">${t}<input type="file" class="pick" accept="${JSONS}"></label>`;
   const anyFile = `<label class="alt">${tr("파일이 안 보이거나 여러 개예요", "I can't see my file, or I have several")}<input type="file" class="pick" multiple></label>`;
-  // 예시가 떠 있는 첫 화면에서 가장 먼저 눌러야 하는 칸. 끌어다 놓기는 창 전체에서 받는다
-  const TOUCH = matchMedia("(pointer:coarse)").matches;
-  const dropBox = () => `<label class="drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><b>${tr("내 타임라인 파일 넣기", "Add my Timeline file")}</b><span>${TOUCH ? tr("휴대폰에서 내보낸 json 파일 고르기", "Tap to choose the json file you exported from your phone") : tr("눌러서 고르거나 끌어다 놓으세요", "Click to choose your json file, or drag it here")}</span><input type="file" class="pick" accept="${JSONS}"></label>`;
+  // 탭 위 고정 자리. 분석 내용을 스크롤하거나 탭을 바꿔도 파일 넣기와 정산 이미지는 늘 보인다.
+  // 붉은 칸은 하나만 둔다: 예시일 때는 파일 넣기, 내 기록일 때는 정산 이미지
+  const TOUCH = matchMedia("(pointer:coarse)").matches; let actFor = null;
+  function actions() {
+    if (actFor === demo) return; actFor = demo;
+    const ico = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
+    const file = `<label class="drop ${demo ? "" : "next line"}">${ico("M12 16V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4")}<b>${demo ? tr("내 타임라인 파일 넣기", "Add my Timeline file") : tr("다른 파일 열기", "Open another file")}</b>${demo ? `<span>${TOUCH ? tr("휴대폰에서 내보낸 json 파일 고르기", "Choose the json file from your phone") : tr("눌러서 고르거나 끌어다 놓으세요", "Click to choose, or drag it here")}</span>` : ""}<input type="file" class="pick" accept="${JSONS}"></label>`;
+    const img = `<button class="drop ${demo ? "next" : ""}" data-poster>${ico("M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM4 16l5-5 4 4 2-2 5 5M15.5 8.5h.01")}<b>${tr("정산 이미지 만들기", "Make a recap image")}</b>${demo ? "" : `<span>${tr("한 해를 이미지 한 장으로 저장해요", "Save your year as one image")}</span>`}</button>`;
+    $("act").innerHTML = demo ? `<h1>${tr("한 해 동안 다닌 길을 지도 한 장으로", "A year of your routes on one map")}</h1><div class="acts">${file}${img}</div><div class="help"><button class="alt" data-how>${tr("파일 만드는 법", "How to get the file")}</button>${anyFile}</div>` : `<div class="acts">${img}${file}</div>`;
+  }
   function body(top) {
+    actions();
     document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === tab));
     const e = err ? `<p class="err" role="alert">${esc(err)}</p>` : "";
-    const d = demo && tab === "year" && !sel ? `<div id="hello"><h1>${tr("한 해 동안 다닌 길을 지도 한 장으로", "A year of your routes on one map")}</h1>${dropBox()}<p>${tr("구글지도 타임라인 파일을 열면 바로 그려져요. 파일은 이 기기 안에서만 읽고 어디로도 보내지 않아요.", "Open your Google Maps Timeline file and the map draws itself. The file is read only on this device and never sent anywhere.")}</p><div class="help"><button class="alt" data-how>${tr("파일 만드는 법", "How to get the file")}</button>${anyFile}</div></div>` : "";
+    const d = demo && tab === "year" && !sel ? `<div id="hello"><p>${tr("구글지도 타임라인 파일을 열면 바로 그려져요. 파일은 이 기기 안에서만 읽고 어디로도 보내지 않아요.", "Open your Google Maps Timeline file and the map draws itself. The file is read only on this device and never sent anywhere.")}</p></div>` : "";
     $("body").innerHTML = tab === "file" ? e + fileTab() : e + d + (sel && sel.day && tab === "year" ? dayView(sel.day) : { year: yearTab, titles: titleTab, trips: tripTab, places: placeTab }[tab]());
     if (top) $("body").scrollTop = 0;
   }
   function yearTab() {
     const max = Math.max(...Y.km), lv = d => { const v = Y.km[d]; return v < 100 ? 0 : 18 + 82 * Math.sqrt(v / max); };
     const F = [[fmt(Y.sgg.size), tr("개 시군구", " districts")], Y.abroad.size ? [Y.abroad.size, tr("개국", " countries")] : [fmt(Y.trips.length), tr("번 여행", " trips")], [fmt(Y.nights), tr("박", " nights away")]];
-    let s = `${demo ? '<span class="tag">' + SAMPLE + '</span>' : ""}<p class="big">${fmt(Y.total / 1000)}<small>km</small></p><div class="fig">${F.map(([a, b]) => `<span><b>${a}</b>${b}</span>`).join("")}</div>${head1()}<button class="cta ${demo ? "two" : ""}" data-poster style="width:100%">${tr("정산 이미지 만들기", "Make a recap image")}</button><h2>${tr("날마다 움직인 거리", "Distance by day")}</h2><p class="hint">${tr("진할수록 멀리 다닌 날이에요. 날을 누르면 그날 길이 보여요.", "Darker days went farther. Tap a day to see its route.")}</p>`;
+    let s = `${demo ? '<span class="tag">' + SAMPLE + '</span>' : ""}<p class="big">${fmt(Y.total / 1000)}<small>km</small></p><div class="fig">${F.map(([a, b]) => `<span><b>${a}</b>${b}</span>`).join("")}</div>${head1()}<h2>${tr("날마다 움직인 거리", "Distance by day")}</h2><p class="hint">${tr("진할수록 멀리 다닌 날이에요. 날을 누르면 그날 길이 보여요.", "Darker days went farther. Tap a day to see its route.")}</p>`;
     for (let m = 1; m <= 12; m++) { const a = TL.idx(Y.y, m, 1) - Y.a, n = TL.idx(Y.y, m + 1, 1) - Y.a - a; s += `<div class="mon ${sel && sel.mon === m ? "on" : ""}"><button data-m="${m}">${tr(m + "월", MON[m - 1])}</button><div class="days" data-a="${a}" data-n="${n}">`; for (let i = 0; i < 31; i++) s += i >= n ? '<i class="out"></i>' : !Y.has[a + i] ? '<i class="no"></i>' : lv(a + i) ? `<i style="background:color-mix(in srgb,var(--route) ${lv(a + i).toFixed(0)}%,var(--rule))"></i>` : "<i></i>"; s += `</div><button class="km" data-m="${m}">${Y.mon[m - 1] >= 500 ? fmt(Y.mon[m - 1] / 1000) + "km" : "–"}</button></div>`; }
     const M = Object.entries(Y.mode).sort((a, b) => b[1] - a[1]).filter(x => x[1] > 500), mm = M.length ? M[0][1] : 1;
     s += `<h2>${tr("무엇을 타고", "How you got around")}</h2><ul class="modes">${M.map(([k, v]) => `<li>${MN[k]}<span><i style="width:${(100 * v / mm).toFixed(1)}%"></i></span><span class="km">${km(v)}km</span></li>`).join("")}</ul><h2>${tr("기억할 만한 날", "Days to remember")}</h2><ul class="rows">`;
@@ -198,6 +206,7 @@
       <p class="small">${tr("경계 자료: 통계청 SGIS(공공누리 제1유형), vuski/admdongkor(CC BY 4.0), Natural Earth. 단순하게 줄여서 썼어요. 글꼴: Pretendard.", "Borders: Statistics Korea SGIS (KOGL Type 1), vuski/admdongkor (CC BY 4.0), Natural Earth, all simplified. Font: Pretendard.")}</p>`;
   }
   $("tabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.t; openP = null; if (!play) hideCard(); body(true); };
+  $("act").onclick = e => { if (e.target.closest("[data-poster]")) openPoster(); else if (e.target.closest("[data-how]")) openHow(); };
   $("body").addEventListener("click", e => {
     const q = s => e.target.closest(s); let b;
     if (b = q("[data-m]")) pickMonth(+b.dataset.m);
