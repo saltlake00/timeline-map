@@ -3,7 +3,11 @@
   const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const cv = $("cv"), g = cv.getContext("2d"), fmt = n => Math.round(n).toLocaleString("ko-KR"), km = d => d >= 1e5 ? fmt(d / 1000) : d >= 9950 ? fmt(d / 1000) : (Math.round(d / 100) / 10).toLocaleString("ko-KR");
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("tl:" + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem("tl:" + k, JSON.stringify(v)); } catch {} } };
-  const dl = { async save({ filename, data }) { const u = URL.createObjectURL(data), a = document.createElement("a"); a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4); } };
+  // 카카오톡 안의 브라우저는 blob 내려받기를 조용히 무시하므로, 공유 창을 쓰거나 크롬·사파리로 내보낸다
+  const KAKAO = /KAKAOTALK/i.test(navigator.userAgent);
+  const outside = () => { const u = new URL(location.href); u.searchParams.set("lang", LANG); return `<a class="out" href="kakaotalk://web/openExternal?url=${encodeURIComponent(u.href)}">${tr("크롬·사파리로 열기", "Open in Chrome or Safari")}</a>`; };
+  const kakaoFail = n => { n.classList.add("must"); n.innerHTML = `${tr("카카오톡 안에서는 저장되지 않아요. 크롬이나 사파리로 연 다음 타임라인 파일을 다시 넣어 주세요.", "KakaoTalk's browser can't save this. Open the page in Chrome or Safari, then add your Timeline file again.")} ${outside()}`; };
+  const dl = { async save({ filename, data }) { if (KAKAO) { const f = new File([data], filename, { type: data.type.split(";")[0] }); if (!navigator.canShare || !navigator.canShare({ files: [f] })) throw new Error("kakao"); try { await navigator.share({ files: [f] }); } catch (e) { if (e.name !== "AbortError") throw new Error("kakao"); } return; } const u = URL.createObjectURL(data), a = document.createElement("a"); a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4); } };
   const still = matchMedia("(prefers-reduced-motion:reduce)");
   let dataId = 0, lastErr = "", drawMs = 0, G, data, Y, demo = true, sel = null, tab = "year", C, names = store.get("names", {}), seed = store.get("seed", 0) || Math.random(), saved = false, clip = null, clipUrl = "", err = "", openP = null;
   store.set("seed", seed);
@@ -136,7 +140,7 @@
     actions();
     document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === tab));
     const e = err ? `<p class="err" role="alert">${esc(err)}</p>` : "";
-    const d = demo && tab === "year" && !sel ? `<div id="hello"><p>${tr("구글지도 타임라인 파일을 열면 바로 그려져요. 파일은 이 기기 안에서만 읽고 어디로도 보내지 않아요.", "Open your Google Maps Timeline file and the map draws itself. The file is read only on this device and never sent anywhere.")}</p></div>` : "";
+    const d = demo && tab === "year" && !sel ? `<div id="hello"><p>${tr("구글지도 타임라인 파일을 열면 바로 그려져요. 파일은 이 기기 안에서만 읽고 어디로도 보내지 않아요.", "Open your Google Maps Timeline file and the map draws itself. The file is read only on this device and never sent anywhere.")}</p>${KAKAO ? `<p>${tr("카카오톡 안에서는 이미지와 영상이 저장되지 않을 수 있어요. 파일을 넣기 전에 크롬이나 사파리로 열어 주세요.", "Images and videos may not save inside KakaoTalk. Open this page in Chrome or Safari before you add your file.")} ${outside()}</p>` : ""}</div>` : "";
     $("body").innerHTML = tab === "file" ? e + fileTab() : e + d + (sel && sel.day && tab === "year" ? dayView(sel.day) : { year: yearTab, titles: titleTab, trips: tripTab, places: placeTab }[tab]());
     if (top) $("body").scrollTop = 0;
   }
@@ -326,7 +330,7 @@
     m.ondataavailable = e => e.data.size && chunks.push(e.data); m.onstop = () => { if (rec.drop) return; clip = new Blob(chunks, { type }); clip.ext = type.includes("mp4") ? "mp4" : "webm"; if (clipUrl) URL.revokeObjectURL(clipUrl); clipUrl = URL.createObjectURL(clip); stop(); tab = "file"; body(); const b = $("vv"); b && b.scrollIntoView({ block: "center" }); };
     m.start(1000);
   }
-  async function saveClip() { const n = $("vn"); try { await dl.save({ filename: `${Y.y}${tr("년-이동지도", "-travel-map")}.${clip.ext}`, data: clip }); n.textContent = tr("저장을 시작했어요. 저장되지 않으면 크롬이나 사파리에서 이 페이지를 열어 주세요.", "Saving started. If nothing is saved, open this page in Chrome or Safari."); } catch { n.textContent = tr("저장하지 못했어요. 크롬이나 사파리에서 이 페이지를 열어 다시 해 보세요.", "It could not be saved. Open this page in Chrome or Safari and try again."); } }
+  async function saveClip() { const n = $("vn"); try { await dl.save({ filename: `${Y.y}${tr("년-이동지도", "-travel-map")}.${clip.ext}`, data: clip }); n.textContent = tr("저장을 시작했어요. 저장되지 않으면 크롬이나 사파리에서 이 페이지를 열어 주세요.", "Saving started. If nothing is saved, open this page in Chrome or Safari."); } catch { if (KAKAO) return kakaoFail(n); n.textContent = tr("저장하지 못했어요. 크롬이나 사파리에서 이 페이지를 열어 다시 해 보세요.", "It could not be saved. Open this page in Chrome or Safari and try again."); } }
 
   /* ── 정산 이미지 ── */
   let all = null, pUrl = "", pBlob = null, pJob = 0, photo = null, po = { scope: "year", style: "line", ink: "paper", feed: false, dark: false, hide: true, line: "", name: "", top3: true, head: false, ...store.get("poster2", {}) };
@@ -442,7 +446,7 @@
       setTimeout(() => { if (job === pJob) png(job).catch(() => {}); }, 250);
     } catch (e) { lastErr = String(e && e.message || e).slice(0, 120); console.error(e); $("pz").classList.remove("wait"); $("pn").textContent = tr("이 모양은 그리지 못했어요. 이 줄을 알려 주세요: ", "This style could not be drawn. Please report this line: ") + lastErr; }
   }
-  const tell = (x = "") => { const P = po.style === "photo"; $("pn").textContent = x || (live() ? tr("끌어서 옮기고 두 손가락으로 확대해요.", "Drag to move, pinch to zoom.") : P ? tr("바탕이 투명해서 내 사진 위에 얹을 수 있어요.", "The background is transparent, so you can lay it over your own photo.") : !po.hide ? tr("집 주변이 그대로 보여요. 더 보기에서 가릴 수 있어요.", "The area around your home is visible. You can hide it under More.") : ""); };
+  const tell = (x = "") => { const P = po.style === "photo"; $("pn").classList.remove("must"); $("pn").textContent = x || (live() ? tr("끌어서 옮기고 두 손가락으로 확대해요.", "Drag to move, pinch to zoom.") : P ? tr("바탕이 투명해서 내 사진 위에 얹을 수 있어요.", "The background is transparent, so you can lay it over your own photo.") : !po.hide ? tr("집 주변이 그대로 보여요. 더 보기에서 가릴 수 있어요.", "The area around your home is visible. You can hide it under More.") : ""); };
   async function png(job) { // 길게 눌러 저장할 수 있게 그림으로도 얹어 둔다
     if (pBlob) return pBlob; const b = await new Promise(r => $("pcv").toBlob(r, "image/png")); if (job !== pJob) return null; if (!b) throw new Error("png"); pBlob = b;
     if (pUrl) URL.revokeObjectURL(pUrl); const im = $("pi2"); im.onload = () => { if (job === pJob) im.hidden = false; }; im.src = pUrl = URL.createObjectURL(b); return b;
@@ -453,7 +457,7 @@
   $("mr").onclick = () => { more = !more; knobs(); };
   $("pf").onchange = async e => { const f = [...e.target.files]; e.target.value = ""; if (f.length) await addPhotos(f); };
   { let w = 0; const say = () => { const t = $("pl").value.trim(); const k = po.style === "title" ? "name" : "line"; if (t !== po[k]) { po[k] = t; poster(); } }; $("pl").oninput = () => { clearTimeout(w); w = setTimeout(say, 500); }; $("pl").onchange = say; }
-  $("ps").onclick = async () => { const n = $("pn"); try { await png(pJob); } catch { n.textContent = tr("그림 파일을 만들지 못했어요. 화면을 캡처해 주세요.", "The image file could not be made. Please take a screenshot."); return; } if (!pBlob) return; try { await dl.save({ filename: (po.scope === "all" && data.years.length > 1 ? `${data.years[0]}-${data.years[data.years.length - 1]}` : Y.y) + tr("-이동지도.png", "-travel-map.png"), data: pBlob }); n.textContent = tr("저장을 시작했어요. 저장되지 않으면 그림을 길게 눌러 저장하세요.", "Saving started. If nothing is saved, press and hold the image to save it."); } catch { n.textContent = tr("저장하지 못했어요. 그림을 길게 눌러 저장하세요.", "It could not be saved. Press and hold the image to save it."); } };
+  $("ps").onclick = async () => { const n = $("pn"); try { await png(pJob); } catch { n.textContent = tr("그림 파일을 만들지 못했어요. 화면을 캡처해 주세요.", "The image file could not be made. Please take a screenshot."); return; } if (!pBlob) return; try { await dl.save({ filename: (po.scope === "all" && data.years.length > 1 ? `${data.years[0]}-${data.years[data.years.length - 1]}` : Y.y) + tr("-이동지도.png", "-travel-map.png"), data: pBlob }); n.textContent = tr("저장을 시작했어요. 저장되지 않으면 그림을 길게 눌러 저장하세요.", "Saving started. If nothing is saved, press and hold the image to save it."); } catch { if (KAKAO) return kakaoFail(n); n.textContent = tr("저장하지 못했어요. 그림을 길게 눌러 저장하세요.", "It could not be saved. Press and hold the image to save it."); } };
 
   /* ── 파일 만드는 법 ── */
   let os = /iPhone|iPad|Macintosh/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent) ? "iphone" : "android";
