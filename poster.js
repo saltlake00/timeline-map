@@ -5,11 +5,11 @@
   const F = "Pretendard,system-ui,sans-serif";
   // bg 바탕, fg 글자, ln 길, land 육지, sea 바다
   TL.INKS = {
-    paper: { n: tr("종이", "Paper"), bg: "#f1eee7", fg: "#171614", ln: "#e2431e", land: "#fdfbf6", sea: "#c3d0d5", fill: "#dcd5c6", edge: "#9db0b8" },
-    ink: { n: tr("먹", "Ink"), bg: "#131416", fg: "#f3f0e9", ln: "#f3f0e9", land: "#34373b", sea: "#17181a", fill: "#26292c" },
-    blue: { n: tr("파랑", "Blue"), bg: "#1d3fd8", fg: "#ffffff", ln: "#ffffff", land: "#4a68ec", sea: "#1835bd", fill: "#3150de" },
-    red: { n: tr("주홍", "Vermilion"), bg: "#e4451f", fg: "#fff7ee", ln: "#fff7ee", land: "#f27551", sea: "#cf3813", fill: "#d43b17" },
-    moss: { n: tr("숲", "Forest"), bg: "#20392e", fg: "#f2ecd9", ln: "#f2ecd9", land: "#3d6050", sea: "#182c23", fill: "#2d4b3d" }
+    paper: { n: tr("흰색", "White"), bg: "#ffffff", fg: "#16181b", ln: "#1a5cf0", land: "#ffffff", sea: "#dde3e8", fill: "#e9ecef", edge: "#a4aeb7" },
+    ink: { n: tr("검정", "Black"), bg: "#121315", fg: "#ffffff", ln: "#ffffff", land: "#36393d", sea: "#17181a", fill: "#26282b" },
+    blue: { n: tr("파랑", "Blue"), bg: "#1a5cf0", fg: "#ffffff", ln: "#ffffff", land: "#4d80f5", sea: "#144cd0", fill: "#316df2" },
+    yellow: { n: tr("노랑", "Yellow"), bg: "#ffd43b", fg: "#16181b", ln: "#16181b", land: "#ffe58a", sea: "#f2c11f", fill: "#ffdc5e" },
+    moss: { n: tr("초록", "Green"), bg: "#0f6b4a", fg: "#ffffff", ln: "#ffffff", land: "#33896b", sea: "#0b5a3d", fill: "#1f7a58" }
   };
   const M = 84; // 양옆 여백
   const T = (g, t, x, y, s, o = {}) => { g.font = `${o.w || 600} ${s}px ${F}`; g.textAlign = o.al || "left"; g.textBaseline = "alphabetic"; if ("letterSpacing" in g) g.letterSpacing = (o.ls || 0) * s + "px"; let z = s; const w = g.measureText(t).width; if (o.max && w > o.max) { z = s * o.max / w; g.font = `${o.w || 600} ${z}px ${F}`; if ("letterSpacing" in g) g.letterSpacing = (o.ls || 0) * z + "px"; } g.globalAlpha = o.a ?? 1; g.fillText(t, x, y); g.globalAlpha = 1; const r = g.measureText(t).width; if ("letterSpacing" in g) g.letterSpacing = "0px"; return r; };

@@ -34,6 +34,8 @@ python -m http.server 8000
 | `howto.js` `app.js` | 파일 만드는 법, 화면 |
 | `tools/build-names-en.mjs` | 영문 지명 표 `geo/names-en.json` 만들기 |
 
+색은 흰색·회색 바탕에 파랑 하나만 강조색으로 씁니다. 화면 색은 `index.html`의 `:root`, 정산 이미지 색은 `poster.js`의 `TL.INKS`에 있습니다.
+
 ## 자료 · Data
 
 - 한국 행정구역 경계: 통계청 SGIS(공공누리 제1유형), [vuski/admdongkor](https://github.com/vuski/admdongkor)(CC BY 4.0), 단순화함
