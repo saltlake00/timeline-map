@@ -140,9 +140,12 @@
     $("body").innerHTML = tab === "file" ? e + fileTab() : e + d + (sel && sel.day && tab === "year" ? dayView(sel.day) : { year: yearTab, titles: titleTab, trips: tripTab, places: placeTab }[tab]());
     if (top) $("body").scrollTop = 0;
   }
+  // 한국 기록이 없으면 시군구 대신 다닌 도시를 센다
+  const spotCount = A => A.sgg.size ? [A.sgg.size, "개 시군구", "곳", "들른 시군구", "district"] : [A.towns.size, "개 도시", "곳", "들른 도시", A.towns.size === 1 ? "city" : "cities"];
+  const spotUnit = A => { const q = spotCount(A); return tr(q[1], " " + (q[4] === "district" && q[0] !== 1 ? "districts" : q[4])); };
   function yearTab() {
     const max = Math.max(...Y.km), lv = d => { const v = Y.km[d]; return v < 100 ? 0 : 18 + 82 * Math.sqrt(v / max); };
-    const F = [[fmt(Y.sgg.size), tr("개 시군구", " districts")], Y.abroad.size ? [Y.abroad.size, tr("개국", " countries")] : [fmt(Y.trips.length), tr("번 여행", " trips")], [fmt(Y.nights), tr("박", " nights away")]];
+    const F = [[fmt(spotCount(Y)[0]), spotUnit(Y)], Y.abroad.size ? [Y.abroad.size, tr("개국", Y.abroad.size === 1 ? " country" : " countries")] : [fmt(Y.trips.length), tr("번 여행", " trips")], [fmt(Y.nights), tr("박", " nights away")]];
     let s = `${demo ? '<span class="tag">' + SAMPLE + '</span>' : ""}<p class="big">${fmt(Y.total / 1000)}<small>km</small></p><div class="fig">${F.map(([a, b]) => `<span><b>${a}</b>${b}</span>`).join("")}</div>${head1()}<h2>${tr("날마다 움직인 거리", "Distance by day")}</h2><p class="hint">${tr("진할수록 멀리 다닌 날이에요. 날을 누르면 그날 길이 보여요.", "Darker days went farther. Tap a day to see its route.")}</p>`;
     for (let m = 1; m <= 12; m++) { const a = TL.idx(Y.y, m, 1) - Y.a, n = TL.idx(Y.y, m + 1, 1) - Y.a - a; s += `<div class="mon ${sel && sel.mon === m ? "on" : ""}"><button data-m="${m}">${tr(m + "월", MON[m - 1])}</button><div class="days" data-a="${a}" data-n="${n}">`; for (let i = 0; i < 31; i++) s += i >= n ? '<i class="out"></i>' : !Y.has[a + i] ? '<i class="no"></i>' : lv(a + i) ? `<i style="background:color-mix(in srgb,var(--route) ${lv(a + i).toFixed(0)}%,var(--rule))"></i>` : "<i></i>"; s += `</div><button class="km" data-m="${m}">${Y.mon[m - 1] >= 500 ? fmt(Y.mon[m - 1] / 1000) + "km" : "–"}</button></div>`; }
     const M = Object.entries(Y.mode).sort((a, b) => b[1] - a[1]).filter(x => x[1] > 500), mm = M.length ? M[0][1] : 1;
@@ -293,7 +296,9 @@
     const run = t >= DUR ? Y.total : (P.kmAt[Math.max(0, n - 1)] + (cur && Y.moves[cur[2]].m !== "gap" ? Y.moves[cur[2]].d * f : 0));
     const hud = (t2, x2, y2, z, c2) => TL.text(ctx, t2, x2, y2, z, c2, C.land, "left", .13);
     const x = 18 * k, y0 = 12 * k + h * .02; hud( t > DUR ? tr(`${Y.y}년의 이동`, `My ${Y.y}`) : dd(Y.a + day), x, y0 + 20 * k, 40 * k, C.ink); hud( fmt(run / 1000) + "km", x, y0 + 58 * k, 27 * k, C.route);
-    hud( t > DUR ? tr(`시군구 ${Y.sgg.size}곳${Y.abroad.size ? ", 해외 " + Y.abroad.size + "개국" : ""}, 밖에서 ${Y.nights}밤`, `${plu(Y.sgg.size, "district")}${Y.abroad.size ? ", " + plu(Y.abroad.size, "country", "countries") + " abroad" : ""}, ${plu(Y.nights, "night")} away`) : area, x, y0 + 86 * k, 18 * k, C.ink); if (demo) hud( SAMPLE, x, y0 + 110 * k, 15 * k, C.soft);
+    const sum = !(t > DUR) ? area : Y.sgg.size ? tr(`시군구 ${Y.sgg.size}곳${Y.abroad.size ? ", 해외 " + Y.abroad.size + "개국" : ""}, 밖에서 ${Y.nights}밤`, `${plu(Y.sgg.size, "district")}${Y.abroad.size ? ", " + plu(Y.abroad.size, "country", "countries") + " abroad" : ""}, ${plu(Y.nights, "night")} away`) : tr(`${Y.abroad.size}개국 도시 ${Y.towns.size}곳, 밖에서 ${Y.nights}밤`, `${plu(Y.towns.size, "city", "cities")}, ${plu(Y.abroad.size, "country", "countries")}, ${plu(Y.nights, "night")} away`);
+    ctx.font = `600 ${18 * k}px Pretendard, system-ui, sans-serif`; const fitW = Math.min(1, (w - 2 * x) / ctx.measureText(sum).width); // 좁은 화면에서 끝이 잘리지 않게 줄인다
+    hud(sum, x, y0 + 86 * k, 18 * k * fitW, C.ink); if (demo) hud( SAMPLE, x, y0 + 110 * k, 15 * k, C.soft);
   }
   function playFrame(t) {
     const p = play; if (!p.paused) { p.t += p.last ? Math.min(.1, (t - p.last) / 1000) : 0; } p.last = t;
@@ -331,8 +336,8 @@
   /* ── 정산 이미지 ── */
   let all = null, pUrl = "", pBlob = null, pJob = 0, photo = null, po = { scope: "year", style: "line", ink: "paper", feed: false, dark: false, hide: true, line: "", name: "", top3: true, head: false, ...store.get("poster2", {}) };
   function whole() { // 모든 해를 더한 것
-    if (all) return all; const L = data.years.map(y => y === Y.y ? Y : TL.year(data, G, y)), A = { y0: data.years[0], y1: data.years[data.years.length - 1], moves: [], sgg: new Map, abroad: new Set, mode: {}, total: 0, days: 0, nights: 0, trips: [], list: L };
-    for (const q of L) { A.moves.push(...q.moves); for (const k of q.sgg.keys()) A.sgg.set(k, 1); for (const k of q.abroad.keys()) A.abroad.add(k); for (const k in q.mode) A.mode[k] = (A.mode[k] || 0) + q.mode[k]; A.total += q.total; A.days += q.days; A.nights += q.nights; A.trips.push(...q.trips); }
+    if (all) return all; const L = data.years.map(y => y === Y.y ? Y : TL.year(data, G, y)), A = { y0: data.years[0], y1: data.years[data.years.length - 1], moves: [], sgg: new Map, abroad: new Set, towns: new Set, mode: {}, total: 0, days: 0, nights: 0, trips: [], list: L };
+    for (const q of L) { A.moves.push(...q.moves); for (const k of q.sgg.keys()) A.sgg.set(k, 1); for (const k of q.abroad.keys()) A.abroad.add(k); for (const k of q.towns) A.towns.add(k); for (const k in q.mode) A.mode[k] = (A.mode[k] || 0) + q.mode[k]; A.total += q.total; A.days += q.days; A.nights += q.nights; A.trips.push(...q.trips); }
     return all = A;
   }
   function paint(canvas) {
@@ -343,8 +348,8 @@
     const home = !po.hide && data.homeAt(W2 ? TL.idx(A.y1, 12, 1) : last);
     const tt = (po.style === "title" || po.head) && titles(W2), tl = po.style === "title", top = [], tn = new Set;
     if (tl && po.top3) for (const t of [...A.trips].sort((a, b) => b.n - a.n || b.km - a.km)) { const v = [...t.v].sort((a, b) => (b.b - b.a) - (a.b - a.a))[0], k = G.where(v.x, v.y).short; if (tn.has(k)) continue; tn.add(k); top.push([k, t.n ? tr(t.n + "박", plu(t.n, "night")) : tr("당일치기", "day trip")]); if (top.length > 2) break; }
-    TL.poster(canvas, { head: tt && { ...tt.cur, gr: grade(tt.cur) }, top: top.length > 1 ? top : null, sums: EN ? [[fmt(A.days), "days recorded"], [fmt(A.sgg.size), "districts"], [fmt(A.nights), "nights away"]] : [[fmt(A.days) + "일", "남은 기록"], [fmt(A.sgg.size) + "곳", "들른 시군구"], [fmt(A.nights) + "밤", "집 밖에서"]], bars: W2 ? data.years.map(y => [`’${String(y).slice(2)}`, whole().list.find(q => q.y === y).total]) : [...Y.mon].map((v, i) => [i + 1 + "", v]),  G, style: po.style, ink: po.ink, dark: po.dark, photo, moves: mv, hide: po.hide, key: [data.id, W2 ? "all" : Y.y, po.hide].join(), title: (tl && po.name ? po.name + tr("님의 ", "'s ") : "") + (W2 ? `${A.y0}–${A.y1}` : Y.y) + (tl ? tr(" 칭호", " title") : ""), span: W2 ? tr(`${data.years.length}년의 기록`, plu(data.years.length, "year")) : `${dot(Y.a + Y.first)} – ${dot(last)}`, line: po.line, total: fmt(A.total / 1000),
-      stats: [[fmt(A.days), tr("일 기록", " days")], [fmt(A.sgg.size), tr("개 시군구", " districts")], A.abroad.size ? [A.abroad.size, tr("개국", A.abroad.size === 1 ? " country" : " countries")] : [fmt(A.nights), tr("박", " nights")]], spots, home: home ? [TL.mx(home.x), TL.my(home.y)] : null, demo, credit: po.style === "photo" ? credit : "",
+    TL.poster(canvas, { head: tt && { ...tt.cur, gr: grade(tt.cur) }, top: top.length > 1 ? top : null, sums: EN ? [[fmt(A.days), "days recorded"], [fmt(spotCount(A)[0]), spotUnit(A).trim()], [fmt(A.nights), "nights away"]] : [[fmt(A.days) + "일", "남은 기록"], [fmt(spotCount(A)[0]) + "곳", spotCount(A)[3]], [fmt(A.nights) + "밤", "집 밖에서"]], bars: W2 ? data.years.map(y => [`’${String(y).slice(2)}`, whole().list.find(q => q.y === y).total]) : [...Y.mon].map((v, i) => [i + 1 + "", v]),  G, style: po.style, ink: po.ink, dark: po.dark, photo, moves: mv, hide: po.hide, key: [data.id, W2 ? "all" : Y.y, po.hide].join(), title: (tl && po.name ? po.name + tr("님의 ", "'s ") : "") + (W2 ? `${A.y0}–${A.y1}` : Y.y) + (tl ? tr(" 칭호", " title") : ""), span: W2 ? tr(`${data.years.length}년의 기록`, plu(data.years.length, "year")) : `${dot(Y.a + Y.first)} – ${dot(last)}`, line: po.line, total: fmt(A.total / 1000),
+      stats: [[fmt(A.days), tr("일 기록", " days")], [fmt(spotCount(A)[0]), spotUnit(A)], A.abroad.size ? [A.abroad.size, tr("개국", A.abroad.size === 1 ? " country" : " countries")] : [fmt(A.nights), tr("박", " nights")]], spots, home: home ? [TL.mx(home.x), TL.my(home.y)] : null, demo, credit: po.style === "photo" ? credit : "",
       years: W2 ? data.years.map(y => { const L = keep(A.moves).filter(m => yr(m) === y); return { y, km: fmt(L.reduce((q, m) => q + (m.m === "gap" ? 0 : m.d), 0) / 1000), moves: L.map(m => ({ m, u: 1 })) }; }) : null });
   }
   /* 사진 위: 글자와 길은 한 번만 그려 두고, 옮기는 동안에는 사진만 다시 그린다 */

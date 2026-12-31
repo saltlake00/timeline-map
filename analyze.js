@@ -88,16 +88,16 @@ const TL = {};
     const moves = data.moves.filter(m => m.dy >= a && m.dy <= b), visits = data.visits.filter(v => v.d1 >= a && v.d0 <= b);
     const Y = { y, a, b, moves, visits, km: new Float64Array(n), walk: new Float64Array(n), has: new Uint8Array(n), mode: {}, total: 0, mon: new Float64Array(12) };
     for (const m of moves) { const i = m.dy - a; Y.has[i] = 1; if (m.m === "gap") continue; Y.km[i] += m.d; if (m.m === "walk") Y.walk[i] += m.d; Y.mode[m.m] = (Y.mode[m.m] || 0) + m.d; Y.total += m.d; Y.mon[TL.dateOf(m.dy).m - 1] += m.d; }
-    const P = new Map, sgg = new Map, abroad = new Map; let far = null;
+    const P = new Map, sgg = new Map, abroad = new Map, towns = new Set; let far = null;
     for (const v of visits) {
       for (let d = Math.max(a, v.d0); d <= Math.min(b, v.d1); d++) Y.has[d - a] = 1;
       const s = Math.max(v.a, a * DAY - v.o * 6e4), e = Math.min(v.b, (b + 1) * DAY - v.o * 6e4), h = Math.max(0, e - s) / 36e5;
       let p = P.get(v.pl); if (!p) P.set(v.pl, p = { p: v.pl, n: 0, h: 0 }); p.n++; p.h += h;
-      if (v.b - v.a >= 6e5) { const w = G.where(v.x, v.y); if (w.ko) sgg.set(w.sgg, (sgg.get(w.sgg) || 0) + h); else if (w.country) abroad.set(w.country, (abroad.get(w.country) || 0) + h);
+      if (v.b - v.a >= 6e5) { const w = G.where(v.x, v.y); if (w.ko) sgg.set(w.sgg, (sgg.get(w.sgg) || 0) + h); else if (w.country) { abroad.set(w.country, (abroad.get(w.country) || 0) + h); if (w.ci >= 0) towns.add(w.ci); }
         const H = data.homeAt(v.d0); if (H) { const q = dist(H.x, H.y, v.x, v.y); if (!far || q > far.d) far = { d: q, v, w }; } }
     }
     for (const [k, h] of abroad) if (h < 2) abroad.delete(k); // 위치가 잠깐 튄 것은 다녀온 나라로 세지 않는다
-    Y.places = [...P.values()].sort((p, q) => q.h - p.h); Y.sgg = sgg; Y.abroad = abroad; Y.far = far;
+    Y.places = [...P.values()].sort((p, q) => q.h - p.h); Y.sgg = sgg; Y.abroad = abroad; Y.towns = towns; Y.far = far;
     let nights = 0, homeDays = 0; const first = Y.has.indexOf(1), lastD = Y.has.lastIndexOf(1); Y.first = first < 0 ? 0 : first; Y.last = lastD < 0 ? n - 1 : lastD;
     for (let d = a; d <= b; d++) { const p = data.night.get(d), H = data.homeAt(d - 1); if (p && H && dist(p.x, p.y, H.x, H.y) > 2e4) nights++; if (Y.has[d - a] && Y.km[d - a] < 100) homeDays++; }
     Y.nights = nights; Y.homeDays = homeDays; Y.days = Y.has.reduce((s, v) => s + v, 0);
